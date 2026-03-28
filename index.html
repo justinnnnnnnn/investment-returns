@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>40-Year Investment Returns: S&P 500 vs Housing vs Albany CA</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--border:#e2e5ea;--text:#1a1a2e;--muted:#6b7280;--accent:#2563eb;--accent-light:#eff4ff;--green:#16a34a;--green-light:#f0fdf4;--red:#dc2626;--red-light:#fef2f2;--orange:#d97706;--orange-light:#fffbeb;--purple:#7c3aed;--purple-light:#f5f3ff;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:28px;line-height:1.6;max-width:1260px;margin:0 auto}
+h1{font-size:1.7em;font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.05em;font-weight:600;margin:0 0 14px}
+.sub{color:var(--muted);font-size:.9em;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.row+.row{margin-top:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.72em;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-family:inherit;font-size:.88em;width:160px;transition:border-color .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.field-sm input,.field-sm select{width:120px}
+.field-xs input,.field-xs select{width:95px}
+.computed{font-size:.82em;color:var(--accent);margin-top:2px;font-weight:500}
+input[type=range]{-webkit-appearance:none;width:220px;height:6px;background:var(--border);border-radius:3px;outline:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(37,99,235,.3)}
+.badge{display:inline-flex;align-items:center;font-size:1.1em;font-weight:700;color:var(--accent);background:var(--accent-light);border-radius:8px;padding:6px 14px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.83em}
+thead th{text-align:left;padding:9px 8px;font-size:.73em;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--border);position:sticky;top:0;background:var(--card);z-index:1}
+td{padding:7px 8px;border-bottom:1px solid #f0f1f3}
+tbody tr:hover td{background:#f8f9fb}
+.pos{color:var(--green);font-weight:500}.neg{color:var(--red);font-weight:500}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.sbox{border:1px solid var(--border);border-radius:10px;padding:16px;background:var(--bg)}
+.sbox .lb{font-size:.72em;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.sbox .val{font-size:1.4em;font-weight:700;margin:3px 0 1px}
+.sbox .det{font-size:.8em;color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.wc{border-radius:10px;padding:16px;border:1px solid var(--border)}
+.wc.best{background:var(--green-light);border-color:#bbf7d0}.wc.worst{background:var(--red-light);border-color:#fecaca}
+.wc.avg{background:var(--accent-light);border-color:#bfdbfe}.wc.med{background:var(--purple-light);border-color:#ddd6fe}
+.wc .wt{font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.wc .wt.best{color:var(--green)}.wc .wt.worst{color:var(--red)}.wc .wt.avg{color:var(--accent)}.wc .wt.med{color:var(--purple)}
+.wc .wv{font-size:1.5em;font-weight:700;letter-spacing:-.02em}.wc .wp{font-size:.83em;color:var(--muted);margin-top:2px}.wc .wd{font-size:.83em;color:var(--muted);margin-top:5px}
+.tabs{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.tab{padding:7px 15px;background:var(--bg);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.84em;font-weight:500;font-family:inherit;color:var(--muted);transition:all .15s}
+.tab:hover{border-color:var(--accent);color:var(--accent)}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.chart-container{position:relative;width:100%;height:380px;margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;font-size:1em}
+.meth{font-size:.84em;color:var(--muted);line-height:1.7;margin-top:12px}
+.meth strong{color:var(--text);font-weight:600}.meth p+p{margin-top:10px}
+.stag{display:inline-block;font-size:.66em;font-weight:600;padding:2px 7px;border-radius:4px;margin-left:5px;vertical-align:middle;text-transform:uppercase;letter-spacing:.03em}
+.stag.r{background:var(--accent-light);color:var(--accent)}.stag.e{background:var(--orange-light);color:var(--orange)}
+.caveat{margin-top:14px;padding:11px 15px;background:var(--orange-light);border:1px solid #fde68a;border-radius:8px;color:#92400e;font-size:.83em}
+.verdict{padding:14px 18px;border-radius:10px;font-weight:600;font-size:.95em;margin-top:14px;text-align:center}
+.verdict.buy{background:var(--green-light);color:var(--green);border:1px solid #bbf7d0}
+.verdict.invest{background:var(--accent-light);color:var(--accent);border:1px solid #bfdbfe}
+.footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);font-size:.76em;color:var(--muted);line-height:1.6}
+@media(max-width:700px){body{padding:14px}.row{flex-direction:column}.field input,.field select{width:100%}input[type=range]{width:100%}}
+</style>
+</head>
+<body>
+<h1>40-Year Investment Returns</h1>
+<p class="sub">Project your money using 40 years of real historical returns (1986&ndash;2025) &middot; S&amp;P 500 &middot; US Housing &middot; Albany, CA &middot; Data from FRED &amp; Damodaran</p>
+
+<details class="card"><summary>Data Sources &amp; Methodology</summary>
+<div class="meth">
+<p><strong>S&amp;P 500 Total Return</strong> <span class="stag r">FRED + Damodaran</span><br>Calendar-year total returns with dividends reinvested. Source: Slickcharts/Damodaran verified against S&amp;P 500 Total Return Index. 1986&ndash;2025.</p>
+<p><strong>US National Housing</strong> <span class="stag r">FRED</span><br>S&amp;P/Case-Shiller U.S. National Home Price Index (CSUSHPINSA) annual percent change from FRED. 1986&ndash;1987 supplemented with FHFA HPI (USSTHPI). Price appreciation only.</p>
+<p><strong>Albany, CA</strong> <span class="stag r">FRED + Actual Sales</span><br>Hybrid dataset: FHFA Alameda County HPI (1986&ndash;2000), calibrated to Census 2000 anchor ($334,800) and actual Albany data points for 2001&ndash;2011, then actual Albany median sale prices from rereport.com/MLS data (2012&ndash;2023). 2008 crash calibrated to actual anchors (Albany dropped ~22% peak-to-trough vs ~40% for SF metro). 2024&ndash;25 estimated.</p>
+<p><strong>Mortgage Rates</strong> <span class="stag r">FRED</span><br>30-Year Fixed Rate Mortgage Average (MORTGAGE30US) from FRED. Annual averages, 1986&ndash;2025.</p>
+<p><strong>Housing Model</strong><br>Includes monthly mortgage amortization, property taxes (with optional CA Prop 13 assessment cap at 2%/yr), maintenance+insurance, and rental income/imputed rent. S&amp;P Alternative shows what the same total cash outflows would yield if invested in the S&amp;P 500 instead.</p>
+<div class="caveat">Housing returns are price-only from indices. Individual properties vary. Albany pre-2000 uses SF metro proxy. Not financial advice. Verify against FRED for decisions.</div>
+</div></details>
+
+<!-- INPUTS -->
+<div class="card">
+<h2>Configuration</h2>
+<div class="row">
+  <div class="field"><label>S&amp;P Investment</label><input type="text" id="spInvest" value="500,000"></div>
+  <!-- Housing always shows both US National and Albany -->
+  <div class="field"><label>Window (years)</label>
+    <div style="display:flex;align-items:center;gap:10px"><input type="range" id="windowSlider" min="1" max="40" value="40"><span class="badge" id="windowLabel">40 yrs</span></div>
+  </div>
+</div>
+<div class="row">
+  <div class="field"><label>Home Price</label><input type="text" id="homePrice" value="1,400,000"></div>
+  <div class="field"><label>Down Payment $</label><input type="text" id="downPayment" value="500,000"><span class="computed" id="downPct2"></span></div>
+  <div class="field field-sm"><label>Mortgage Term</label><select id="mortTerm"><option value="30" selected>30 years</option><option value="15">15 years</option></select></div>
+  <div class="field field-sm"><label>Mortgage Rate</label><select id="mortRateMode"><option value="historical">Historical (per year)</option><option value="custom" selected>Custom</option></select></div>
+  <div class="field field-xs"><label>Custom Rate %</label><input type="text" id="mortRateCustom" value="6.50"></div>
+</div>
+<div class="row">
+  <div class="field field-xs"><label>Property Tax %/yr</label><input type="text" id="taxRate" value="1.20"></div>
+  <div class="field field-xs"><label>Maint+Ins %/yr</label><input type="text" id="maintRate" value="1.50"></div>
+  <div class="field"><label>Rental Income (house)</label><input type="text" id="monthlyRent" value="2,500"></div>
+  <div class="field field-xs"><label>Rent Growth %/yr</label><input type="text" id="rentGrowth" value="3.0"></div>
+  <div class="field field-xs"><label>Prop 13 (CA)</label><select id="prop13"><option value="1" selected>Yes</option><option value="0">No</option></select></div>
+</div>
+<div class="row">
+  <div class="field"><label>Rent I'd Pay If Not Buying ($/mo)</label><input type="text" id="altRent" value="0"></div>
+  <div class="field"><label>Subtract from</label><select id="altRentApply"><option value="sp" selected>S&amp;P only</option><option value="both">S&amp;P + Albany</option><option value="all">All three</option><option value="none">Don't subtract</option></select></div>
+  <div class="field field-xs"><label>Alt Rent Growth %/yr</label><input type="text" id="altRentGrowth" value="3.0"></div>
+</div>
+</div>
+
+<!-- WINDOW ANALYSIS -->
+<div class="card">
+<h2>Rolling Window Analysis</h2>
+<p style="font-size:.84em;color:var(--muted);margin:-8px 0 12px">Best, worst, average, and median outcomes using every possible rolling window of historical returns.</p>
+<div class="tabs" id="assetTabs">
+  <button class="tab" data-asset="sp500">S&amp;P 500</button>
+  <button class="tab" data-asset="housing">US National House</button>
+  <button class="tab" data-asset="albany">Albany, CA House</button>
+  <button class="tab active" data-asset="all">Compare All</button>
+</div>
+<div id="windowResults" class="wgrid"></div>
+</div>
+
+<!-- GROWTH CHART -->
+<div class="card">
+<h2 id="chartTitle">Projected Growth Using Historical Returns (40 Years)</h2>
+<p style="font-size:.84em;color:var(--muted);margin:-8px 0 10px">Solid lines = average net position across all historical windows (S&amp;P = lump sum; Housing = sell &amp; settle up). Dashed lines = average home value. Thin dotted = best &amp; worst windows.</p>
+<div class="chart-container"><canvas id="growthChart"></canvas></div>
+<div id="verdict" class="verdict"></div>
+<div id="growthSummary" class="summary-grid"></div>
+</div>
+
+<!-- YEAR-BY-YEAR TABLE -->
+<div class="card">
+<h2>Year-by-Year Breakdown</h2>
+<div style="overflow-x:auto;max-height:560px;overflow-y:auto;border-radius:8px">
+<table><thead><tr>
+  <th>Year</th><th>S&amp;P Ret</th><th>Hous Ret</th><th>Mort %</th>
+  <th>S&amp;P Value</th><th>Home Value</th><th>Mort Bal</th><th>Equity</th>
+  <th>Ann. Costs</th><th>Ann. Rent</th><th>Net Cost</th>
+</tr></thead><tbody id="detailBody"></tbody></table>
+</div></div>
+
+<!-- ALL WINDOWS -->
+<div class="card">
+<h2>All Rolling Windows</h2>
+<p style="font-size:.84em;color:var(--muted);margin:-8px 0 12px">Every possible window of historical returns applied to your amounts, sorted by S&amp;P 500 outcome.</p>
+<div style="overflow-x:auto;max-height:460px;overflow-y:auto;border-radius:8px">
+<table><thead><tr>
+  <th>Window</th><th>S&amp;P 500</th><th>S&amp;P CAGR</th>
+  <th>Home Equity</th><th>Albany Equity</th><th>Eq. ROI</th>
+</tr></thead><tbody id="allWinBody"></tbody></table>
+</div></div>
+
+<div class="footer">
+Real data: S&amp;P 500 total returns from Slickcharts/Damodaran (NYU Stern). Housing from FRED: Case-Shiller National (CSUSHPINSA), SF Metro (SFXRSA), FHFA (USSTHPI). Mortgage rates: FRED MORTGAGE30US. Albany 1986-87 estimated. Property tax default 1.2% (Alameda County Prop 13 base ~1%, plus local). Not financial advice.
+</div>
+
+<script>
+// ========== REAL DATA ==========
+// S&P 500 Total Return (dividends reinvested) — Slickcharts/Damodaran
+const sp500 = {
+  1986:18.67,1987:5.25,1988:16.61,1989:31.69,1990:-3.10,
+  1991:30.47,1992:7.62,1993:10.08,1994:1.32,1995:37.58,
+  1996:22.96,1997:33.36,1998:28.58,1999:21.04,2000:-9.10,
+  2001:-11.89,2002:-22.10,2003:28.68,2004:10.88,2005:4.91,
+  2006:15.79,2007:5.49,2008:-37.00,2009:26.46,2010:15.06,
+  2011:2.11,2012:16.00,2013:32.39,2014:13.69,2015:1.38,
+  2016:11.96,2017:21.83,2018:-4.38,2019:31.49,2020:18.40,
+  2021:28.71,2022:-18.11,2023:26.29,2024:25.02,2025:17.88
+};
+// Case-Shiller National HPI % change — FRED CSUSHPINSA (1988-2025), FHFA USSTHPI (1986-87)
+const usHousing = {
+  1986:6.84,1987:6.47,1988:7.37,1989:6.14,1990:1.90,
+  1991:-1.32,1992:0.54,1993:1.42,1994:2.65,1995:1.92,
+  1996:2.24,1997:3.03,1998:5.61,1999:6.96,2000:8.72,
+  2001:8.02,2002:8.04,2003:9.37,2004:12.50,2005:14.17,
+  2006:6.81,2007:-1.93,2008:-8.83,2009:-9.45,2010:-2.62,
+  2011:-3.75,2012:1.25,2013:9.60,2014:6.57,2015:4.54,
+  2016:5.08,2017:5.79,2018:5.79,2019:3.45,2020:6.05,
+  2021:17.07,2022:14.76,2023:2.49,2024:5.11,2025:2.25
+};
+// Albany, CA — FHFA Alameda County (1986-2000), calibrated to Census+actual anchors (2001-2011),
+// actual Albany median sale prices from rereport.com (2012-2023), estimates (2024-25)
+// Anchors: Census 2000=$334,800, actual 2007=$687,500, actual 2009=$610,000, actual 2011=$536,500
+const sfMetro = {
+  1986:7.69,1987:8.34,1988:16.04,1989:25.29,1990:5.25,
+  1991:-2.51,1992:-0.74,1993:-2.27,1994:-1.95,1995:-1.34,
+  1996:0.32,1997:5.27,1998:10.73,1999:9.28,2000:25.41,
+  2001:16.00,2002:7.20,2003:6.90,2004:13.50,2005:25.30,
+  2006:10.00,2007:-1.40,2008:-5.50,2009:-6.20,2010:-6.30,
+  2011:-6.00,2012:12.49,2013:13.92,2014:14.18,2015:11.46,
+  2016:5.71,2017:14.59,2018:-3.30,2019:7.80,2020:8.60,
+  2021:16.67,2022:3.57,2023:-9.20,2024:5.00,2025:3.00
+};
+// 30-Year Fixed Mortgage Rate — FRED MORTGAGE30US
+const mortRates = {
+  1986:10.19,1987:10.21,1988:10.34,1989:10.32,1990:10.13,
+  1991:9.25,1992:8.39,1993:7.31,1994:8.38,1995:7.93,
+  1996:7.81,1997:7.60,1998:6.94,1999:7.44,2000:8.05,
+  2001:6.97,2002:6.54,2003:5.83,2004:5.84,2005:5.87,
+  2006:6.41,2007:6.34,2008:6.03,2009:5.04,2010:4.69,
+  2011:4.45,2012:3.66,2013:3.98,2014:4.17,2015:3.85,
+  2016:3.65,2017:3.99,2018:4.54,2019:3.94,2020:3.11,
+  2021:2.96,2022:5.34,2023:6.81,2024:6.72,2025:6.60
+};
+const YEARS = Object.keys(sp500).map(Number).sort((a,b)=>a-b);
+const START=YEARS[0], END=YEARS[YEARS.length-1];
+
+// ========== CONFIG ==========
+function num(id){return parseFloat(document.getElementById(id).value.replace(/,/g,''))||0}
+function getConfig(){
+  const hp=num('homePrice'), dp=num('downPayment');
+  const dpPct=hp>0?(dp/hp):0;
+  document.getElementById('downPct2').textContent=(dpPct*100).toFixed(1)+'% of home price';
+  return {
+    spInvest:num('spInvest'), homePrice:hp, downPct:dpPct, downPayment:dp,
+    mortTerm:parseInt(document.getElementById('mortTerm').value),
+    mortRateMode:document.getElementById('mortRateMode').value,
+    mortRateCustom:num('mortRateCustom'),
+    taxRate:num('taxRate')/100, maintRate:num('maintRate')/100,
+    monthlyRent:num('monthlyRent'), rentGrowth:num('rentGrowth')/100,
+    prop13:document.getElementById('prop13').value==='1',
+    altRent:num('altRent'), altRentGrowth:num('altRentGrowth')/100,
+    altRentApply:document.getElementById('altRentApply').value,
+    housingData:usHousing
+  };
+}
+
+// ========== MORTGAGE MATH ==========
+function calcMonthlyPmt(principal,annualRate,termYears){
+  if(principal<=0)return 0;
+  const r=annualRate/100/12, n=termYears*12;
+  if(r===0)return principal/n;
+  return principal*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+}
+function amortizeYear(balance,annualRate,monthlyPmt){
+  const r=annualRate/100/12;
+  let interest=0,principal=0;
+  for(let m=0;m<12;m++){
+    if(balance<=0.01){balance=0;break;}
+    const mi=balance*r;
+    const mp=Math.min(monthlyPmt-mi,balance);
+    interest+=mi;principal+=mp;balance-=mp;
+  }
+  return{balance:Math.max(0,balance),interest,principal};
+}
+
+// ========== SIMULATION ==========
+function simulateSP(startYear,years,amount,cfg){
+  let v=amount;
+  const apply=cfg?cfg.altRentApply:'none';
+  const altRent=(cfg&&apply!=='none')?cfg.altRent:0;
+  const altGrowth=cfg?cfg.altRentGrowth:0;
+  const data=[{year:startYear-1,value:v}];
+  for(let i=0;i<years;i++){
+    const y=startYear+i;
+    v*=(1+sp500[y]/100);
+    if(altRent>0) v-=altRent*12*Math.pow(1+altGrowth,i);
+    data.push({year:y,value:v});
+  }
+  return data;
+}
+// Compute net position from housing sim data, with optional alt rent subtraction
+function hNet(d,cfg,yearIdx,subtractAltRent){
+  let net=d.equity+d.totalRent-(d.totalCashOut-cfg.downPayment);
+  if(subtractAltRent&&cfg.altRent>0){
+    let cum=0;
+    for(let j=0;j<=yearIdx;j++) cum+=cfg.altRent*12*Math.pow(1+cfg.altRentGrowth,j);
+    net-=cum;
+  }
+  return net;
+}
+function altRentForAlbany(cfg){return cfg.altRentApply==='both'||cfg.altRentApply==='all';}
+function altRentForNatl(cfg){return cfg.altRentApply==='all';}
+
+function simulateHousing(startYear,years,cfg,hdOverride){
+  const hd=hdOverride||cfg.housingData;
+  const rate=cfg.mortRateMode==='historical'?mortRates[startYear]:cfg.mortRateCustom;
+  const loan=cfg.homePrice-cfg.downPayment;
+  const mPmt=calcMonthlyPmt(loan,rate,cfg.mortTerm);
+  let homeVal=cfg.homePrice, bal=loan, totalCashOut=cfg.downPayment, totalRent=0;
+  const data=[];
+  for(let i=0;i<years;i++){
+    const y=startYear+i;
+    homeVal*=(1+hd[y]/100);
+    const mort=amortizeYear(bal,rate,mPmt);
+    bal=mort.balance;
+    const mortPay=mort.interest+mort.principal;
+    // Property tax
+    let assessed;
+    if(cfg.prop13){assessed=Math.min(cfg.homePrice*Math.pow(1.02,i+1),homeVal);}
+    else{assessed=homeVal;}
+    const tax=assessed*cfg.taxRate;
+    const maint=homeVal*cfg.maintRate;
+    const rent=cfg.monthlyRent*12*Math.pow(1+cfg.rentGrowth,i);
+    const annCost=mortPay+tax+maint;
+    totalCashOut+=annCost;
+    totalRent+=rent;
+    data.push({year:y,homeVal,bal,equity:homeVal-bal,mortPay,interest:mort.interest,principal:mort.principal,tax,maint,rent,annCost,totalCashOut,totalRent,netCash:totalCashOut-totalRent,rate});
+  }
+  return data;
+}
+
+// Housing net profit: equity minus all net costs beyond down payment
+// i.e. how much richer are you vs if you'd just kept the cash (not invested)?
+// The real comparison: S&P profit vs housing profit, both starting from same $X.
+// S&P profit = portfolio value - initial investment
+// Housing profit = equity - down payment - cumulative(net costs)
+//   where net costs = mortgage payments + tax + maint - rent
+
+// ========== FORMATTING ==========
+function $(v,d=0){if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';if(v>=1e6)return'$'+(v/1e6).toFixed(2)+'M';if(d===0)return'$'+Math.round(v).toLocaleString();return'$'+v.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function pct(v,d=2){if(v==null||isNaN(v))return'\u2014';return(v>=0?'+':'')+v.toFixed(d)+'%'}
+function cc(v){return v>=0?'pos':'neg'}
+function ccVs(val,start){return val>=start?'pos':'neg'}
+
+// ========== WINDOW ANALYSIS ==========
+function renderWindowAnalysis(){
+  const wl=parseInt(document.getElementById('windowSlider').value);
+  document.getElementById('windowLabel').textContent=wl+(wl===1?' yr':' yrs');
+  const tab=document.querySelector('.tab.active').dataset.asset;
+  const c=document.getElementById('windowResults');
+  const cfg=getConfig();
+
+  if(tab==='all'){renderCompareAll(c,wl,cfg);return;}
+
+  const windows=[];
+  for(let y=START;y<=END-wl+1;y++){
+    if(tab==='sp500'){
+      const d=simulateSP(y,wl,cfg.spInvest,cfg);
+      const endVal=d[d.length-1].value;
+      const cagr=(Math.pow(endVal/cfg.spInvest,1/wl)-1)*100;
+      windows.push({start:y,end:y+wl-1,value:endVal,cagr,invest:cfg.spInvest});
+    }else{
+      const hdSet=tab==='albany'?sfMetro:cfg.housingData;
+      const subAlt=tab==='albany'?altRentForAlbany(cfg):altRentForNatl(cfg);
+      const hd=simulateHousing(y,wl,cfg,hdSet);
+      const last=hd[hd.length-1];
+      const netPos=hNet(last,cfg,wl-1,subAlt);
+      const cagr=(Math.pow(netPos/cfg.downPayment,1/wl)-1)*100;
+      windows.push({start:y,end:y+wl-1,value:netPos,cagr,invest:cfg.downPayment});
+    }
+  }
+  windows.sort((a,b)=>a.value-b.value);
+  const worst=windows[0],best=windows[windows.length-1];
+  const avgVal=windows.reduce((s,w)=>s+w.value,0)/windows.length;
+  const avgCagr=windows.reduce((s,w)=>s+w.cagr,0)/windows.length;
+  const mid=Math.floor(windows.length/2);
+  const medW=windows.length%2===0?{value:(windows[mid-1].value+windows[mid].value)/2,cagr:(windows[mid-1].cagr+windows[mid].cagr)/2,start:windows[mid].start,end:windows[mid].end}:windows[mid];
+  const labels={sp500:'S&P 500',housing:'US National House',albany:'Albany, CA House'};
+  const label=labels[tab]||'Housing';
+  const startAmt=tab==='sp500'?cfg.spInvest:cfg.downPayment;
+
+  c.innerHTML=`
+    <div class="wc best"><div class="wt best">Best ${wl}-Year \u2014 ${label}</div>
+      <div class="wv ${ccVs(best.value,startAmt)}">${$(best.value)}</div>
+      <div class="wp">${best.start}\u2013${best.end} \u00b7 ${pct(best.cagr)} CAGR</div>
+      <div class="wd">Started with ${$(startAmt)} \u2192 ${$(best.value)}</div></div>
+    <div class="wc worst"><div class="wt worst">Worst ${wl}-Year \u2014 ${label}</div>
+      <div class="wv ${ccVs(worst.value,startAmt)}">${$(worst.value)}</div>
+      <div class="wp">${worst.start}\u2013${worst.end} \u00b7 ${pct(worst.cagr)} CAGR</div>
+      <div class="wd">Started with ${$(startAmt)} \u2192 ${$(worst.value)}</div></div>
+    <div class="wc avg"><div class="wt avg">Average of All ${windows.length} Windows</div>
+      <div class="wv ${ccVs(avgVal,startAmt)}">${$(avgVal)}</div>
+      <div class="wp">${windows.length} rolling ${wl}-yr windows \u00b7 ${pct(avgCagr)} CAGR</div>
+      <div class="wd">Started with ${$(startAmt)} \u2192 ${$(avgVal)}</div></div>
+    <div class="wc med"><div class="wt med">Median Window</div>
+      <div class="wv ${ccVs(medW.value,startAmt)}">${$(medW.value)}</div>
+      <div class="wp">${medW.start}\u2013${medW.end} \u00b7 ${pct(medW.cagr)} CAGR</div>
+      <div class="wd">Started with ${$(startAmt)} \u2192 ${$(medW.value)}</div></div>`;
+}
+
+function renderCompareAll(container,wl,cfg){
+  const spWins=[],hWins=[],aWins=[];
+  for(let y=START;y<=END-wl+1;y++){
+    const spD=simulateSP(y,wl,cfg.spInvest,cfg);
+    const spEnd=spD[spD.length-1].value;
+    const hD=simulateHousing(y,wl,cfg);
+    const hLast=hD[hD.length-1];
+    const aD=simulateHousing(y,wl,cfg,sfMetro);
+    const aLast=aD[aD.length-1];
+    spWins.push({y,val:spEnd});
+    hWins.push({y,val:hNet(hLast,cfg,wl-1,altRentForNatl(cfg))});
+    aWins.push({y,val:hNet(aLast,cfg,wl-1,altRentForAlbany(cfg))});
+  }
+  // Full distribution analysis
+  function dist(arr,startAmt){
+    const s=[...arr].sort((a,b)=>a.val-b.val);
+    const n=s.length;
+    const at=p=>{const i=Math.min(Math.floor(n*p),n-1);return s[i].val;};
+    const avg=s.reduce((a,x)=>a+x.val,0)/n;
+    const mid=Math.floor(n/2);
+    const med=n%2===0?(s[mid-1].val+s[mid].val)/2:s[mid].val;
+    const loseMoney=s.filter(x=>x.val<startAmt).length;
+    const double=s.filter(x=>x.val>=startAmt*2).length;
+    const triple=s.filter(x=>x.val>=startAmt*3).length;
+    // Volatility stats
+    const variance=s.reduce((a,x)=>a+Math.pow(x.val-avg,2),0)/n;
+    const stdev=Math.sqrt(variance);
+    const skew=s.reduce((a,x)=>a+Math.pow((x.val-avg)/stdev,3),0)/n;
+    const kurt=s.reduce((a,x)=>a+Math.pow((x.val-avg)/stdev,4),0)/n-3;// excess kurtosis
+    // Annualized return stats
+    const cagrs=s.map(x=>(Math.pow(x.val/startAmt,1/wl)-1)*100);
+    const avgCagr=cagrs.reduce((a,c)=>a+c,0)/n;
+    const cagrStdev=Math.sqrt(cagrs.reduce((a,c)=>a+Math.pow(c-avgCagr,2),0)/n);
+    // Downside deviation (only negative returns vs start)
+    const downReturns=cagrs.filter(c=>c<0);
+    const downsideDev=downReturns.length>0?Math.sqrt(downReturns.reduce((a,c)=>a+c*c,0)/n):0;
+    // Sortino-like ratio (avg return / downside deviation)
+    const sortino=downsideDev>0?avgCagr/downsideDev:Infinity;
+    return{
+      worst:s[0], best:s[n-1], avg, med, n,
+      p10:at(.10), p25:at(.25), p50:med, p75:at(.75), p90:at(.90),
+      losePct:Math.round(loseMoney/n*100),
+      doublePct:Math.round(double/n*100),
+      triplePct:Math.round(triple/n*100),
+      stdev, skew, kurt, avgCagr, cagrStdev, downsideDev, sortino,
+      startAmt
+    };
+  }
+  const ss=dist(spWins,cfg.spInvest), als=dist(aWins,cfg.downPayment), hs=dist(hWins,cfg.downPayment);
+
+  const cell=(d,key)=>{const v=d[key];return typeof v==='object'?`${$(v.val)}<br><span style="color:var(--muted);font-size:.8em">${v.y}\u2013${v.y+wl-1}</span>`:`${$(v)}`};
+  const c=(v,start)=>ccVs(v,start);
+  const cv=(d,key)=>{const v=typeof d[key]==='object'?d[key].val:d[key];return c(v,d.startAmt);};
+
+  // Qualitative outcome labels
+  function outcomeLabel(val,start){
+    const r=val/start;
+    if(r<0.5) return '<span style="color:var(--red)">Devastating</span>';
+    if(r<0.8) return '<span style="color:var(--red)">Bad loss</span>';
+    if(r<1.0) return '<span style="color:var(--red)">Loss</span>';
+    if(r<1.2) return '<span style="color:var(--muted)">Flat-ish</span>';
+    if(r<1.5) return '<span style="color:var(--muted)">Modest gain</span>';
+    if(r<2.0) return '<span style="color:var(--green)">Solid gain</span>';
+    if(r<3.0) return '<span style="color:var(--green)">Strong</span>';
+    if(r<5.0) return '<span style="color:var(--green)">Excellent</span>';
+    return '<span style="color:var(--green)">Exceptional</span>';
+  }
+
+  // Single column layout — no grid on this one
+  container.className='';
+  container.style.display='block';
+
+  container.innerHTML=`
+  <!-- Distribution: best to worst, consistent order -->
+  <h3 style="font-size:.92em;font-weight:600;margin:0 0 6px;color:var(--text)">Expected Outcomes <span style="font-weight:400;color:var(--muted)">\u2014 ${ss.n} historical ${wl}-yr windows, your ${$(cfg.spInvest)} becomes:</span></h3>
+  <div style="overflow-x:auto;border-radius:8px">
+  <table style="width:100%"><thead><tr>
+    <th>Scenario</th><th>Odds</th>
+    <th style="color:var(--accent)">S&amp;P 500</th>
+    <th style="color:var(--orange)">Albany, CA</th>
+    <th style="color:var(--green)">US National</th></tr></thead><tbody>
+    <tr><td style="font-weight:500;color:var(--green)">Best Ever</td><td style="color:var(--muted)">1 of ${ss.n}</td>
+      <td class="${cv(ss,'best')}">${cell(ss,'best')}</td><td class="${cv(als,'best')}">${cell(als,'best')}</td><td class="${cv(hs,'best')}">${cell(hs,'best')}</td></tr>
+    <tr><td style="font-weight:500;color:var(--green)">Amazing</td><td style="color:var(--muted)">Top 10%</td>
+      <td class="${c(ss.p90,ss.startAmt)}">${$(ss.p90)} ${outcomeLabel(ss.p90,ss.startAmt)}</td>
+      <td class="${c(als.p90,als.startAmt)}">${$(als.p90)} ${outcomeLabel(als.p90,als.startAmt)}</td>
+      <td class="${c(hs.p90,hs.startAmt)}">${$(hs.p90)} ${outcomeLabel(hs.p90,hs.startAmt)}</td></tr>
+    <tr><td style="font-weight:500;color:var(--green)">Lucky</td><td style="color:var(--muted)">Top 25%</td>
+      <td class="${c(ss.p75,ss.startAmt)}">${$(ss.p75)} ${outcomeLabel(ss.p75,ss.startAmt)}</td>
+      <td class="${c(als.p75,als.startAmt)}">${$(als.p75)} ${outcomeLabel(als.p75,als.startAmt)}</td>
+      <td class="${c(hs.p75,hs.startAmt)}">${$(hs.p75)} ${outcomeLabel(hs.p75,hs.startAmt)}</td></tr>
+    <tr style="font-weight:600;background:#f8f9fb"><td style="color:var(--text)">Typical</td><td style="color:var(--muted)">Middle</td>
+      <td class="${c(ss.p50,ss.startAmt)}">${$(ss.p50)} ${outcomeLabel(ss.p50,ss.startAmt)}</td>
+      <td class="${c(als.p50,als.startAmt)}">${$(als.p50)} ${outcomeLabel(als.p50,als.startAmt)}</td>
+      <td class="${c(hs.p50,hs.startAmt)}">${$(hs.p50)} ${outcomeLabel(hs.p50,hs.startAmt)}</td></tr>
+    <tr><td style="font-weight:500;color:var(--orange)">Unlucky</td><td style="color:var(--muted)">Bottom 25%</td>
+      <td class="${c(ss.p25,ss.startAmt)}">${$(ss.p25)} ${outcomeLabel(ss.p25,ss.startAmt)}</td>
+      <td class="${c(als.p25,als.startAmt)}">${$(als.p25)} ${outcomeLabel(als.p25,als.startAmt)}</td>
+      <td class="${c(hs.p25,hs.startAmt)}">${$(hs.p25)} ${outcomeLabel(hs.p25,hs.startAmt)}</td></tr>
+    <tr><td style="font-weight:500;color:var(--red)">Terrible</td><td style="color:var(--muted)">Bottom 10%</td>
+      <td class="${c(ss.p10,ss.startAmt)}">${$(ss.p10)} ${outcomeLabel(ss.p10,ss.startAmt)}</td>
+      <td class="${c(als.p10,als.startAmt)}">${$(als.p10)} ${outcomeLabel(als.p10,als.startAmt)}</td>
+      <td class="${c(hs.p10,hs.startAmt)}">${$(hs.p10)} ${outcomeLabel(hs.p10,hs.startAmt)}</td></tr>
+    <tr><td style="font-weight:500;color:var(--red)">Worst Ever</td><td style="color:var(--muted)">1 of ${ss.n}</td>
+      <td class="${cv(ss,'worst')}">${cell(ss,'worst')}</td><td class="${cv(als,'worst')}">${cell(als,'worst')}</td><td class="${cv(hs,'worst')}">${cell(hs,'worst')}</td></tr>
+    <tr style="border-top:2px solid var(--border)"><td style="font-weight:500">Average</td><td style="color:var(--muted)">Mean</td>
+      <td class="${c(ss.avg,ss.startAmt)}">${$(ss.avg)}</td>
+      <td class="${c(als.avg,als.startAmt)}">${$(als.avg)}</td>
+      <td class="${c(hs.avg,hs.startAmt)}">${$(hs.avg)}</td></tr>
+  </tbody></table>
+  </div>
+
+  <!-- Odds row -->
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
+    <div style="flex:1;min-width:200px;border:1px solid #fecaca;border-radius:8px;padding:12px;background:var(--red-light)">
+      <div style="font-size:.72em;font-weight:600;text-transform:uppercase;color:var(--red);letter-spacing:.04em">Chance of losing money</div>
+      <div style="margin-top:6px;font-size:.9em">
+        <span style="color:var(--accent);font-weight:600">${ss.losePct}%</span> S&amp;P &nbsp;&nbsp;
+        <span style="color:var(--orange);font-weight:600">${als.losePct}%</span> Albany &nbsp;&nbsp;
+        <span style="color:var(--green);font-weight:600">${hs.losePct}%</span> National</div>
+    </div>
+    <div style="flex:1;min-width:200px;border:1px solid #bbf7d0;border-radius:8px;padding:12px;background:var(--green-light)">
+      <div style="font-size:.72em;font-weight:600;text-transform:uppercase;color:var(--green);letter-spacing:.04em">Chance of doubling</div>
+      <div style="margin-top:6px;font-size:.9em">
+        <span style="color:var(--accent);font-weight:600">${ss.doublePct}%</span> S&amp;P &nbsp;&nbsp;
+        <span style="color:var(--orange);font-weight:600">${als.doublePct}%</span> Albany &nbsp;&nbsp;
+        <span style="color:var(--green);font-weight:600">${hs.doublePct}%</span> National</div>
+    </div>
+    <div style="flex:1;min-width:200px;border:1px solid #bfdbfe;border-radius:8px;padding:12px;background:var(--accent-light)">
+      <div style="font-size:.72em;font-weight:600;text-transform:uppercase;color:var(--accent);letter-spacing:.04em">Chance of tripling</div>
+      <div style="margin-top:6px;font-size:.9em">
+        <span style="color:var(--accent);font-weight:600">${ss.triplePct}%</span> S&amp;P &nbsp;&nbsp;
+        <span style="color:var(--orange);font-weight:600">${als.triplePct}%</span> Albany &nbsp;&nbsp;
+        <span style="color:var(--green);font-weight:600">${hs.triplePct}%</span> National</div>
+    </div>
+  </div>
+
+  <!-- Risk & Distribution Stats -->
+  <h3 style="font-size:.92em;font-weight:600;margin:18px 0 8px;color:var(--text)">Risk Profile</h3>
+  <div style="overflow-x:auto;border-radius:8px">
+  <table style="width:100%"><thead><tr>
+    <th></th>
+    <th style="color:var(--accent)">S&amp;P 500</th>
+    <th style="color:var(--orange)">Albany, CA</th>
+    <th style="color:var(--green)">US National</th></tr></thead><tbody>
+    <tr><td style="color:var(--muted);font-weight:500">Avg Annual Return (CAGR)</td>
+      <td>${pct(ss.avgCagr)}</td><td>${pct(als.avgCagr)}</td><td>${pct(hs.avgCagr)}</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Return Spread <span style="font-weight:400">(annual % stdev)</span></td>
+      <td>${ss.cagrStdev.toFixed(2)}%</td><td>${als.cagrStdev.toFixed(2)}%</td><td>${hs.cagrStdev.toFixed(2)}%</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Outcome Spread <span style="font-weight:400">(ending $ stdev)</span></td>
+      <td>${$(ss.stdev)}</td><td>${$(als.stdev)}</td><td>${$(hs.stdev)}</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Downside Deviation</td>
+      <td>${ss.downsideDev.toFixed(2)}%</td><td>${als.downsideDev.toFixed(2)}%</td><td>${hs.downsideDev.toFixed(2)}%</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Sortino Ratio <span style="font-weight:400">(return/downside risk)</span></td>
+      <td>${ss.sortino===Infinity?'\u221e':ss.sortino.toFixed(2)}</td>
+      <td>${als.sortino===Infinity?'\u221e':als.sortino.toFixed(2)}</td>
+      <td>${hs.sortino===Infinity?'\u221e':hs.sortino.toFixed(2)}</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Skewness <span style="font-weight:400">(+right tail, \u2212left tail)</span></td>
+      <td>${ss.skew>=0?'+':''}${ss.skew.toFixed(2)}</td>
+      <td>${als.skew>=0?'+':''}${als.skew.toFixed(2)}</td>
+      <td>${hs.skew>=0?'+':''}${hs.skew.toFixed(2)}</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">Excess Kurtosis <span style="font-weight:400">(0=normal, +fat tails)</span></td>
+      <td>${ss.kurt>=0?'+':''}${ss.kurt.toFixed(2)}</td>
+      <td>${als.kurt>=0?'+':''}${als.kurt.toFixed(2)}</td>
+      <td>${hs.kurt>=0?'+':''}${hs.kurt.toFixed(2)}</td></tr>
+    <tr style="border-top:2px solid var(--border)"><td style="color:var(--muted);font-weight:500">\u00b1 1\u03c3 Range <span style="font-weight:400">(~68% of outcomes)</span></td>
+      <td>${$(ss.startAmt*Math.pow(1+(ss.avgCagr-ss.cagrStdev)/100,wl))} \u2013 ${$(ss.startAmt*Math.pow(1+(ss.avgCagr+ss.cagrStdev)/100,wl))}</td>
+      <td>${$(als.startAmt*Math.pow(1+(als.avgCagr-als.cagrStdev)/100,wl))} \u2013 ${$(als.startAmt*Math.pow(1+(als.avgCagr+als.cagrStdev)/100,wl))}</td>
+      <td>${$(hs.startAmt*Math.pow(1+(hs.avgCagr-hs.cagrStdev)/100,wl))} \u2013 ${$(hs.startAmt*Math.pow(1+(hs.avgCagr+hs.cagrStdev)/100,wl))}</td></tr>
+    <tr><td style="color:var(--muted);font-weight:500">\u00b1 2\u03c3 Range <span style="font-weight:400">(~95% of outcomes)</span></td>
+      <td>${$(ss.startAmt*Math.pow(1+(ss.avgCagr-2*ss.cagrStdev)/100,wl))} \u2013 ${$(ss.startAmt*Math.pow(1+(ss.avgCagr+2*ss.cagrStdev)/100,wl))}</td>
+      <td>${$(als.startAmt*Math.pow(1+(als.avgCagr-2*als.cagrStdev)/100,wl))} \u2013 ${$(als.startAmt*Math.pow(1+(als.avgCagr+2*als.cagrStdev)/100,wl))}</td>
+      <td>${$(hs.startAmt*Math.pow(1+(hs.avgCagr-2*hs.cagrStdev)/100,wl))} \u2013 ${$(hs.startAmt*Math.pow(1+(hs.avgCagr+2*hs.cagrStdev)/100,wl))}</td></tr>
+  </tbody></table>
+  </div>
+  <p style="font-size:.78em;color:var(--muted);margin-top:8px">Skew &gt; 0 means upside surprises are bigger than downside ones (good). Excess kurtosis &gt; 0 means fat tails \u2014 extreme outcomes happen more than a normal distribution predicts. Sortino ratio measures return per unit of downside risk (higher = better risk-adjusted).</p>`;
+}
+
+// ========== CHART ==========
+function drawChart(){
+  const canvas=document.getElementById('growthChart');
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.parentElement.getBoundingClientRect();
+  canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+  canvas.style.width=rect.width+'px';canvas.style.height=rect.height+'px';
+  ctx.scale(dpr,dpr);
+  const W=rect.width,H=rect.height;
+  const P={top:28,right:20,bottom:44,left:80};
+  const pW=W-P.left-P.right,pH=H-P.top-P.bottom;
+
+  const cfg=getConfig();
+  const wl=parseInt(document.getElementById('windowSlider').value);
+  const numWin=END-START-wl+2;// number of possible windows
+  document.getElementById('chartTitle').textContent='Median Projected Growth ('+wl+' Years, across '+numWin+' historical windows)';
+
+  // Compute all windows, collect year-by-year values for each asset
+  const allSP=[],allH=[],allA=[],allHV=[],allAV=[];
+  for(let s=START;s<=END-wl+1;s++){
+    const sp=simulateSP(s,wl,cfg.spInvest,cfg);
+    const h=simulateHousing(s,wl,cfg);
+    const a=simulateHousing(s,wl,cfg,sfMetro);
+    allSP.push(sp.map(d=>d.value));
+    // Net position = what you walk away with if you sold & settled up
+    const subNatl=altRentForNatl(cfg);
+    allH.push([cfg.downPayment,...h.map((d,i)=>hNet(d,cfg,i,subNatl))]);
+    allA.push([cfg.downPayment,...a.map((d,i)=>hNet(d,cfg,i,altRentForAlbany(cfg)))]);
+    // Raw home values
+    allHV.push([cfg.homePrice,...h.map(d=>d.homeVal)]);
+    allAV.push([cfg.homePrice,...a.map(d=>d.homeVal)]);
+  }
+
+  // At each year point, compute average, best, worst across all windows
+  function statsAt(all,idx){
+    const vals=all.map(w=>w[idx]).sort((a,b)=>a-b);
+    return{
+      avg:vals.reduce((s,v)=>s+v,0)/vals.length,
+      best:vals[vals.length-1],
+      worst:vals[0]
+    };
+  }
+  const avgSP=[],bestSP=[],worstSP=[];
+  const avgH=[],bestH=[],worstH=[];
+  const avgA=[],bestA=[],worstA=[];
+  const avgHV=[],avgAV=[];
+  for(let i=0;i<=wl;i++){
+    const sp=statsAt(allSP,i);avgSP.push(sp.avg);bestSP.push(sp.best);worstSP.push(sp.worst);
+    const h=statsAt(allH,i);avgH.push(h.avg);bestH.push(h.best);worstH.push(h.worst);
+    const a=statsAt(allA,i);avgA.push(a.avg);bestA.push(a.best);worstA.push(a.worst);
+    const hv=statsAt(allHV,i);avgHV.push(hv.avg);
+    const av=statsAt(allAV,i);avgAV.push(av.avg);
+  }
+
+  const lines=[
+    {data:avgSP,lo:worstSP,hi:bestSP,color:'#2563eb',fill:'rgba(37,99,235,0.10)',label:'S&P 500',band:true},
+    {data:avgH,lo:worstH,hi:bestH,color:'#16a34a',fill:'rgba(22,163,74,0.10)',label:'US Natl Net Position',band:true},
+    {data:avgA,lo:worstA,hi:bestA,color:'#d97706',fill:'rgba(217,119,6,0.10)',label:'Albany Net Position',band:true},
+    {data:avgHV,color:'#16a34a',label:'US Natl Home Value',band:false,dash:true},
+    {data:avgAV,color:'#d97706',label:'Albany Home Value',band:false,dash:true},
+  ];
+
+  let maxV=-Infinity,minV=Infinity;
+  lines.forEach(l=>{
+    if(l.hi)l.hi.forEach(v=>{maxV=Math.max(maxV,v)});
+    if(l.lo)l.lo.forEach(v=>{minV=Math.min(minV,v)});
+    l.data.forEach(v=>{maxV=Math.max(maxV,v);minV=Math.min(minV,v)});
+  });
+  const pad=(maxV-minV)*0.08;
+  const yMin=minV-pad,yMax=maxV+pad;
+  const xP=i=>P.left+(i/wl)*pW;
+  const yP=v=>P.top+pH-((v-yMin)/(yMax-yMin))*pH;
+
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='#e5e7eb';ctx.lineWidth=.7;
+  ctx.font='11px -apple-system,system-ui,sans-serif';
+  // Auto grid lines
+  const range=yMax-yMin;
+  const rawStep=range/6;
+  const mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  const nice=[1,2,2.5,5,10].map(m=>m*mag);
+  const gridStep=nice.find(s=>range/s<=8)||nice[nice.length-1];
+  const gridStart=Math.ceil(yMin/gridStep)*gridStep;
+  for(let v=gridStart;v<=yMax;v+=gridStep){
+    const y=yP(v);
+    ctx.beginPath();ctx.moveTo(P.left,y);ctx.lineTo(W-P.right,y);ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.textAlign='right';ctx.fillText($(v),P.left-10,y+4);
+  }
+  // Zero line if visible
+  if(yMin<0&&yMax>0){
+    ctx.strokeStyle='#d1d5db';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(P.left,yP(0));ctx.lineTo(W-P.right,yP(0));ctx.stroke();
+    ctx.strokeStyle='#e5e7eb';ctx.lineWidth=.7;
+  }
+  // X-axis
+  ctx.fillStyle='#9ca3af';ctx.textAlign='center';
+  const step=wl<=10?1:wl<=20?2:5;
+  for(let i=0;i<=wl;i+=step){
+    ctx.fillText('Yr '+i,xP(i),H-P.bottom+20);
+  }
+  // Draw lines — banded lines first, then value-only lines on top
+  lines.forEach(l=>{
+    if(l.band){
+      // Shaded band between best and worst
+      ctx.beginPath();
+      for(let i=0;i<=wl;i++) ctx.lineTo(xP(i),yP(l.hi[i]));
+      for(let i=wl;i>=0;i--) ctx.lineTo(xP(i),yP(l.lo[i]));
+      ctx.closePath();ctx.fillStyle=l.fill;ctx.fill();
+      // Best/worst dotted
+      ctx.setLineDash([4,4]);ctx.strokeStyle=l.color;ctx.lineWidth=1;ctx.globalAlpha=0.4;
+      ctx.beginPath();l.hi.forEach((v,i)=>{i===0?ctx.moveTo(xP(i),yP(v)):ctx.lineTo(xP(i),yP(v))});ctx.stroke();
+      ctx.beginPath();l.lo.forEach((v,i)=>{i===0?ctx.moveTo(xP(i),yP(v)):ctx.lineTo(xP(i),yP(v))});ctx.stroke();
+      ctx.setLineDash([]);ctx.globalAlpha=1;
+    }
+    // Main line — solid for net position/S&P, long-dash for home values
+    if(l.dash){ctx.setLineDash([8,5]);ctx.lineWidth=1.8;ctx.globalAlpha=0.6;}
+    else{ctx.setLineDash([]);ctx.lineWidth=2.5;ctx.globalAlpha=1;}
+    ctx.beginPath();
+    l.data.forEach((v,i)=>{const x=xP(i),y=yP(v);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.strokeStyle=l.color;ctx.lineJoin='round';ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+    // end dot
+    const lx=xP(l.data.length-1),ly=yP(l.data[l.data.length-1]);
+    ctx.beginPath();ctx.arc(lx,ly,4,0,Math.PI*2);ctx.fillStyle=l.color;ctx.fill();
+    ctx.beginPath();ctx.arc(lx,ly,2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  });
+  // Legend
+  let lx=P.left+8;
+  lines.forEach(l=>{
+    ctx.fillStyle=l.color;ctx.beginPath();ctx.arc(lx+5,P.top+5,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#374151';ctx.textAlign='left';ctx.font='12px -apple-system,system-ui,sans-serif';
+    ctx.fillText(l.label,lx+14,P.top+9);lx+=ctx.measureText(l.label).width+32;
+  });
+
+  // Verdict & Summary — use average endpoints
+  const spEnd=avgSP[wl],hEqEnd=avgH[wl],aEqEnd=avgA[wl];
+  const spCagr=(Math.pow(spEnd/cfg.spInvest,1/wl)-1)*100;
+  const hCagr=(Math.pow(hEqEnd/cfg.downPayment,1/wl)-1)*100;
+  const aCagr=(Math.pow(aEqEnd/cfg.downPayment,1/wl)-1)*100;
+  const vEl=document.getElementById('verdict');
+  const bestV=Math.max(spEnd,hEqEnd,aEqEnd);
+  if(bestV===spEnd){
+    vEl.className='verdict invest';
+    vEl.textContent=`Average ${wl}-yr outcome: S&P 500 ${$(spEnd)} vs US Housing ${$(hEqEnd)} vs Albany ${$(aEqEnd)}`;
+  }else if(bestV===aEqEnd){
+    vEl.className='verdict buy';
+    vEl.textContent=`Average ${wl}-yr outcome: Albany ${$(aEqEnd)} vs S&P ${$(spEnd)} vs US Housing ${$(hEqEnd)}`;
+  }else{
+    vEl.className='verdict buy';
+    vEl.textContent=`Average ${wl}-yr outcome: US Housing ${$(hEqEnd)} vs S&P ${$(spEnd)} vs Albany ${$(aEqEnd)}`;
+  }
+
+  document.getElementById('growthSummary').innerHTML=`
+    <div class="sbox"><div class="lb" style="color:#2563eb">S&amp;P 500 &mdash; your ${$(cfg.spInvest)} becomes (avg):</div>
+      <div class="val" style="color:#2563eb">${$(spEnd)}</div>
+      <div class="det">${pct(spCagr)} CAGR \u00b7 Best: ${$(bestSP[wl])} \u00b7 Worst: ${$(worstSP[wl])}</div></div>
+    <div class="sbox"><div class="lb" style="color:#16a34a">US National House &mdash; your ${$(cfg.downPayment)} becomes (avg):</div>
+      <div class="val" style="color:#16a34a">${$(hEqEnd)}</div>
+      <div class="det">Home value: ${$(avgHV[wl])} \u00b7 Net position = equity + rent \u2212 costs \u00b7 Best: ${$(bestH[wl])} \u00b7 Worst: ${$(worstH[wl])}</div></div>
+    <div class="sbox"><div class="lb" style="color:#d97706">Albany House &mdash; your ${$(cfg.downPayment)} becomes (avg):</div>
+      <div class="val" style="color:#d97706">${$(aEqEnd)}</div>
+      <div class="det">Home value: ${$(avgAV[wl])} \u00b7 Net position = equity + rent \u2212 costs \u00b7 Best: ${$(bestA[wl])} \u00b7 Worst: ${$(worstA[wl])}</div></div>`;
+}
+
+// ========== DETAIL TABLE ==========
+function renderDetailTable(){
+  const cfg=getConfig();
+  const wl2=parseInt(document.getElementById('windowSlider').value);
+  // Average across all windows at each year step
+  const nWin=END-START-wl2+2;
+  const avgSPv=[],avgHV=[],avgEq=[],avgCost=[],avgRent=[],avgBal=[];
+  for(let i=0;i<wl2;i++){
+    let sSP=0,sHV=0,sEq=0,sCost=0,sRent=0,sBal=0;
+    for(let s=START;s<=END-wl2+1;s++){
+      const sp=simulateSP(s,i+1,cfg.spInvest,cfg);
+      const h=simulateHousing(s,i+1,cfg);
+      const last=h[h.length-1];
+      sSP+=sp[sp.length-1].value;
+      sHV+=last.homeVal;sEq+=hNet(last,cfg,i,altRentForNatl(cfg));sCost+=last.annCost;sRent+=last.rent;sBal+=last.bal;
+    }
+    avgSPv.push(sSP/nWin);avgHV.push(sHV/nWin);avgEq.push(sEq/nWin);
+    avgCost.push(sCost/nWin);avgRent.push(sRent/nWin);avgBal.push(sBal/nWin);
+  }
+  document.getElementById('detailBody').innerHTML=avgSPv.map((spVal,i)=>{
+    const netCost=avgCost[i]-avgRent[i];
+    return`<tr>
+      <td style="font-weight:500">Year ${i+1}</td>
+      <td colspan="2" style="color:var(--muted)">avg across ${nWin} windows</td>
+      <td style="color:var(--muted)">${cfg.mortRateMode==='custom'?cfg.mortRateCustom.toFixed(1)+'%':'hist'}</td>
+      <td class="${ccVs(spVal,cfg.spInvest)}">${$(spVal)}</td>
+      <td>${$(avgHV[i])}</td>
+      <td style="color:var(--muted)">${$(avgBal[i])}</td>
+      <td class="${ccVs(avgEq[i],cfg.downPayment)}">${$(avgEq[i])}</td>
+      <td style="color:var(--red)">${$(avgCost[i])}</td>
+      <td style="color:var(--green)">${$(avgRent[i])}</td>
+      <td style="color:var(--muted)">${$(netCost)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== ALL WINDOWS TABLE ==========
+function renderAllWindows(){
+  const wl=parseInt(document.getElementById('windowSlider').value);
+  const cfg=getConfig();
+  const rows=[];
+  for(let y=START;y<=END-wl+1;y++){
+    const spD=simulateSP(y,wl,cfg.spInvest,cfg);
+    const spEnd=spD[spD.length-1].value;
+    const spCagr=(Math.pow(spEnd/cfg.spInvest,1/wl)-1)*100;
+    const hD=simulateHousing(y,wl,cfg);
+    const hLast=hD[hD.length-1];
+    const aD=simulateHousing(y,wl,cfg,sfMetro);
+    const aLast=aD[aD.length-1];
+    const hNetV=hNet(hLast,cfg,wl-1,altRentForNatl(cfg));
+    const aNetV=hNet(aLast,cfg,wl-1,altRentForAlbany(cfg));
+    const eqRoi=cfg.downPayment>0?((hNetV/cfg.downPayment-1)*100):0;
+    rows.push({y,end:y+wl-1,spEnd,spCagr,equity:hNetV,albEq:aNetV,eqRoi});
+  }
+  rows.sort((a,b)=>b.spEnd-a.spEnd);
+  document.getElementById('allWinBody').innerHTML=rows.map(r=>`<tr>
+    <td style="font-weight:500">${r.y}\u2013${r.end}</td>
+    <td class="${ccVs(r.spEnd,cfg.spInvest)}">${$(r.spEnd)}</td>
+    <td class="${cc(r.spCagr)}">${pct(r.spCagr)}</td>
+    <td class="${ccVs(r.equity,cfg.downPayment)}">${$(r.equity)}</td>
+    <td class="${ccVs(r.albEq,cfg.downPayment)}">${$(r.albEq)}</td>
+    <td class="${cc(r.eqRoi)}">${pct(r.eqRoi,1)}</td>
+  </tr>`).join('');
+}
+
+// ========== EVENTS ==========
+const inputs=['spInvest','homePrice','downPayment','mortTerm','mortRateMode','mortRateCustom','taxRate','maintRate','monthlyRent','rentGrowth','prop13','altRent','altRentApply','altRentGrowth'];
+inputs.forEach(id=>document.getElementById(id).addEventListener('change',renderAll));
+document.getElementById('windowSlider').addEventListener('input',renderAll);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');renderWindowAnalysis();
+}));
+
+function renderAll(){renderWindowAnalysis();drawChart();renderDetailTable();renderAllWindows();}
+renderAll();
+window.addEventListener('resize',drawChart);
+</script>
+</body>
+</html>
